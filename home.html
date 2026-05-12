@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FraudOps | Online Payments Fraud Detection</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --panel: #ffffff;
+      --ink: #17202a;
+      --muted: #667085;
+      --line: #d9e2ec;
+      --brand: #0f766e;
+      --brand-dark: #115e59;
+      --accent: #2563eb;
+      --shadow: 0 18px 50px rgba(15, 23, 42, 0.12);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { min-height: 100vh; font-family: "Segoe UI", Arial, sans-serif; color: var(--ink); background: var(--bg); line-height: 1.5; }
+    a { color: inherit; text-decoration: none; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 16px 6vw;
+      background: rgba(255, 255, 255, 0.92);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(14px);
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; }
+    .brand-mark { display: grid; width: 36px; height: 36px; place-items: center; color: white; background: var(--brand); border-radius: 8px; font-weight: 900; }
+    .nav { display: flex; align-items: center; gap: 8px; }
+    .nav a { padding: 9px 14px; border-radius: 8px; color: var(--muted); font-weight: 650; font-size: 0.94rem; }
+    .nav a.active, .nav a:hover { color: var(--brand-dark); background: #dff7f2; }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.04fr) minmax(360px, 0.96fr);
+      gap: 36px;
+      align-items: center;
+      padding: 54px 6vw 36px;
+      background: linear-gradient(120deg, rgba(15, 118, 110, 0.10), rgba(37, 99, 235, 0.08)), var(--bg);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      margin-bottom: 18px;
+      padding: 8px 12px;
+      color: var(--brand-dark);
+      background: #dff7f2;
+      border: 1px solid #a7f3d0;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 750;
+    }
+
+    h1 { max-width: 720px; font-size: clamp(2.2rem, 4.3vw, 4.9rem); line-height: 1.02; letter-spacing: 0; }
+    .hero-copy { max-width: 690px; margin-top: 20px; color: #475467; font-size: 1.07rem; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 12px 18px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      font-weight: 750;
+      cursor: pointer;
+    }
+
+    .btn-primary { color: white; background: var(--brand); box-shadow: 0 10px 24px rgba(15, 118, 110, 0.25); }
+    .btn-primary:hover { background: var(--brand-dark); }
+    .ops-panel { overflow: hidden; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--shadow); }
+    .panel-head { display: flex; justify-content: space-between; gap: 18px; padding: 18px 20px; border-bottom: 1px solid var(--line); }
+    .panel-title { font-size: 0.95rem; font-weight: 800; }
+    .live-pill { align-self: start; padding: 5px 9px; color: #166534; background: #dcfce7; border-radius: 999px; font-size: 0.75rem; font-weight: 800; }
+    .transaction-list { padding: 10px 14px 14px; }
+    .txn { display: grid; grid-template-columns: 40px 1fr auto; gap: 12px; align-items: center; padding: 13px 6px; border-bottom: 1px solid #eef2f6; }
+    .txn:last-child { border-bottom: 0; }
+    .txn-icon { display: grid; width: 40px; height: 40px; place-items: center; color: white; background: #344054; border-radius: 8px; font-weight: 800; }
+    .txn strong { display: block; font-size: 0.92rem; }
+    .txn small { color: var(--muted); font-size: 0.8rem; }
+    .risk-score { min-width: 86px; padding: 7px 10px; border-radius: 8px; text-align: center; font-weight: 800; font-size: 0.82rem; }
+    .risk-high { color: #991b1b; background: #fee2e2; }
+    .risk-low { color: #166534; background: #dcfce7; }
+    .risk-watch { color: #92400e; background: #fef3c7; }
+
+    .chart-wrap { display: grid; grid-template-columns: repeat(7, 1fr); align-items: end; gap: 10px; height: 150px; margin: 12px 20px 22px; padding: 14px 14px 0; background: #f8fafc; border: 1px solid #edf2f7; border-radius: 8px; }
+    .bar { position: relative; min-height: 20px; background: linear-gradient(180deg, #2563eb, #0f766e); border-radius: 6px 6px 0 0; }
+    .bar::after { position: absolute; right: 50%; bottom: -22px; transform: translateX(50%); color: var(--muted); content: attr(data-day); font-size: 0.72rem; }
+
+    footer { padding: 24px 6vw; color: #667085; background: #ffffff; border-top: 1px solid var(--line); font-size: 0.9rem; }
+
+    @media (max-width: 980px) {
+      .hero { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .topbar { position: static; align-items: flex-start; flex-direction: column; }
+      .hero { padding-top: 32px; grid-template-columns: 1fr; }
+      .txn { grid-template-columns: 40px 1fr; }
+      .risk-score { grid-column: 2; justify-self: start; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">
+      <span class="brand-mark">F</span>
+      <span>FraudOps ML</span>
+    </a>
+    <nav class="nav" aria-label="Primary navigation">
+      <a class="active" href="/">Home</a>
+      <a href="/predict">Predict</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div>
+        <div class="eyebrow">Fraud detection made simple</div>
+        <h1>Online Payments Fraud Detection</h1>
+        <p class="hero-copy">
+          Enter payment details and quickly check whether a transaction looks fraudulent or legitimate.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="/predict">Check Transaction</a>
+        </div>
+      </div>
+
+      <aside class="ops-panel" aria-label="Fraud operations preview">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title">Transaction Monitoring Queue</div>
+            <small>Sample operational view</small>
+          </div>
+          <span class="live-pill">LIVE</span>
+        </div>
+        <div class="transaction-list">
+          <div class="txn">
+            <div class="txn-icon">TR</div>
+            <div><strong>TRANSFER - Rs. 185,400</strong><small>Sender balance changed to zero</small></div>
+            <div class="risk-score risk-high">High risk</div>
+          </div>
+          <div class="txn">
+            <div class="txn-icon">CO</div>
+            <div><strong>CASH_OUT - Rs. 12,980</strong><small>Destination balance increased normally</small></div>
+            <div class="risk-score risk-watch">Review</div>
+          </div>
+          <div class="txn">
+            <div class="txn-icon">PY</div>
+            <div><strong>PAYMENT - Rs. 840</strong><small>Small value customer payment</small></div>
+            <div class="risk-score risk-low">Low risk</div>
+          </div>
+        </div>
+        <div class="chart-wrap" aria-label="Weekly flagged transaction chart">
+          <div class="bar" data-day="Mon" style="height: 42%;"></div>
+          <div class="bar" data-day="Tue" style="height: 64%;"></div>
+          <div class="bar" data-day="Wed" style="height: 50%;"></div>
+          <div class="bar" data-day="Thu" style="height: 80%;"></div>
+          <div class="bar" data-day="Fri" style="height: 58%;"></div>
+          <div class="bar" data-day="Sat" style="height: 36%;"></div>
+          <div class="bar" data-day="Sun" style="height: 28%;"></div>
+        </div>
+      </aside>
+    </section>
+
+  </main>
+
+  <footer>Online Payments Fraud Detection. Open Predict to check a transaction.</footer>
+</body>
+</html>
+

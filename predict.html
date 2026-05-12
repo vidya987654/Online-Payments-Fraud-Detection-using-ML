@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Predict Fraud | FraudOps ML</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --panel: #ffffff;
+      --ink: #17202a;
+      --muted: #667085;
+      --line: #d9e2ec;
+      --brand: #0f766e;
+      --brand-dark: #115e59;
+      --shadow: 0 18px 50px rgba(15, 23, 42, 0.10);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { min-height: 100vh; font-family: "Segoe UI", Arial, sans-serif; color: var(--ink); background: var(--bg); line-height: 1.5; }
+    a { color: inherit; text-decoration: none; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 16px 6vw; background: rgba(255, 255, 255, 0.94); border-bottom: 1px solid var(--line); }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; }
+    .brand-mark { display: grid; width: 36px; height: 36px; place-items: center; color: white; background: var(--brand); border-radius: 8px; font-weight: 900; }
+    .nav { display: flex; gap: 8px; }
+    .nav a { padding: 9px 14px; border-radius: 8px; color: var(--muted); font-weight: 650; font-size: 0.94rem; }
+    .nav a.active, .nav a:hover { color: var(--brand-dark); background: #dff7f2; }
+
+    .page { display: grid; grid-template-columns: minmax(260px, 0.72fr) minmax(360px, 1.28fr); gap: 28px; padding: 42px 6vw; }
+    .side-panel, .form-panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--shadow); }
+    .side-panel { align-self: start; overflow: hidden; }
+    .side-head { padding: 24px; color: white; background: linear-gradient(135deg, #0f766e, #2563eb); }
+    .side-head h1 { font-size: 1.65rem; line-height: 1.15; margin-bottom: 10px; }
+    .side-head p { color: rgba(255, 255, 255, 0.86); font-size: 0.94rem; }
+    .tips { display: grid; gap: 14px; padding: 20px 24px 24px; }
+    .tip { padding-left: 14px; border-left: 3px solid var(--brand); }
+    .tip strong { display: block; margin-bottom: 3px; font-size: 0.92rem; }
+    .tip span { color: var(--muted); font-size: 0.86rem; }
+
+    .form-panel { padding: 26px; }
+    .form-title { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; margin-bottom: 24px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+    .form-title h2 { font-size: 1.45rem; }
+    .status-pill { white-space: nowrap; padding: 7px 10px; color: #166534; background: #dcfce7; border-radius: 999px; font-size: 0.78rem; font-weight: 800; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .field.full { grid-column: 1 / -1; }
+    label { display: block; margin-bottom: 7px; font-weight: 750; font-size: 0.92rem; }
+    .hint { margin-bottom: 8px; color: var(--muted); font-size: 0.8rem; }
+    input, select { width: 100%; min-height: 44px; padding: 10px 12px; color: var(--ink); background: #fbfdff; border: 1.5px solid #cbd5e1; border-radius: 8px; font: inherit; }
+    input:focus, select:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 4px rgba(15, 118, 110, 0.14); }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; padding-top: 22px; border-top: 1px solid var(--line); }
+    .btn { min-height: 44px; padding: 12px 18px; border: 1px solid transparent; border-radius: 8px; font-weight: 800; cursor: pointer; font-size: 0.95rem; }
+    .btn-primary { color: white; background: var(--brand); }
+    .btn-primary:hover { background: var(--brand-dark); }
+    .btn-secondary { color: var(--ink); background: white; border-color: var(--line); }
+    .btn-secondary:hover { border-color: #98a2b3; }
+    footer { padding: 24px 6vw; color: #667085; background: white; border-top: 1px solid var(--line); font-size: 0.9rem; }
+
+    @media (max-width: 900px) { .page { grid-template-columns: 1fr; } }
+    @media (max-width: 620px) {
+      .topbar, .form-title { align-items: flex-start; flex-direction: column; }
+      .form-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">
+      <span class="brand-mark">F</span>
+      <span>FraudOps ML</span>
+    </a>
+    <nav class="nav" aria-label="Primary navigation">
+      <a href="/">Home</a>
+      <a class="active" href="/predict">Predict</a>
+    </nav>
+  </header>
+
+  <main class="page">
+    <aside class="side-panel">
+      <div class="side-head">
+        <h1>Transaction Risk Check</h1>
+        <p>Enter one payment record and the trained model will classify it as fraud or not fraud.</p>
+      </div>
+      <div class="tips">
+        <div class="tip"><strong>Use real numeric values</strong><span>Amounts and balances should match the transaction record.</span></div>
+        <div class="tip"><strong>Step means hour</strong><span>The original dataset uses 1 step as 1 hour from the simulation.</span></div>
+        <div class="tip"><strong>Higher review risk</strong><span>Large transfers and cash-out events are common fraud review cases.</span></div>
+      </div>
+    </aside>
+
+    <section class="form-panel">
+      <div class="form-title">
+        <div>
+          <h2>Payment Details</h2>
+          <p class="hint">All fields are required for prediction.</p>
+        </div>
+        <span class="status-pill">Model ready</span>
+      </div>
+
+      <form action="/pred" method="POST">
+        <div class="form-grid">
+          <div class="field">
+            <label for="step">Step</label>
+            <div class="hint">1 to 743, where 1 step equals 1 hour.</div>
+            <input id="step" type="number" name="step" placeholder="Example: 1" min="1" max="743" required />
+          </div>
+          <div class="field">
+            <label for="type">Transaction Type</label>
+            <div class="hint">Select the payment operation type.</div>
+            <select id="type" name="type" required>
+              <option value="" disabled selected>Select type</option>
+              <option value="CASH_IN">CASH_IN</option>
+              <option value="CASH_OUT">CASH_OUT</option>
+              <option value="DEBIT">DEBIT</option>
+              <option value="PAYMENT">PAYMENT</option>
+              <option value="TRANSFER">TRANSFER</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label for="amount">Transaction Amount</label>
+            <div class="hint">Amount transferred in the transaction.</div>
+            <input id="amount" type="number" name="amount" placeholder="Example: 9839.64" step="0.01" min="0" required />
+          </div>
+          <div class="field">
+            <label for="oldbalanceOrg">Sender Old Balance</label>
+            <div class="hint">Balance before the transaction.</div>
+            <input id="oldbalanceOrg" type="number" name="oldbalanceOrg" placeholder="Example: 170136.00" step="0.01" min="0" required />
+          </div>
+          <div class="field">
+            <label for="newbalanceOrig">Sender New Balance</label>
+            <div class="hint">Balance after the transaction.</div>
+            <input id="newbalanceOrig" type="number" name="newbalanceOrig" placeholder="Example: 160296.36" step="0.01" min="0" required />
+          </div>
+          <div class="field">
+            <label for="oldbalanceDest">Receiver Old Balance</label>
+            <div class="hint">Receiver balance before transaction.</div>
+            <input id="oldbalanceDest" type="number" name="oldbalanceDest" placeholder="Example: 0.00" step="0.01" min="0" required />
+          </div>
+          <div class="field">
+            <label for="newbalanceDest">Receiver New Balance</label>
+            <div class="hint">Receiver balance after transaction.</div>
+            <input id="newbalanceDest" type="number" name="newbalanceDest" placeholder="Example: 0.00" step="0.01" min="0" required />
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-primary" type="submit">Predict Fraud Risk</button>
+          <a class="btn btn-secondary" href="/">Back to Dashboard</a>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <footer>Online Payments Fraud Detection using ML.</footer>
+</body>
+</html>
+
